@@ -228,7 +228,155 @@ document.getElementById('btn-ulang').addEventListener('click', () => {
   updateTampilan();
 });
 
-// (Tombol Sesuai Urutan, Greedy, dan Bandingkan diisi di tahap berikutnya)
+// ===== 14. HITUNG RUTE DARI SEBUAH URUTAN KUNJUNGAN =====
+// urutan: array id, contoh ['its', 'galaxy', 'tp']
+// Setiap pasangan berurutan (ruas) dicari jalurnya dengan Dijkstra.
+function hitungRute(urutan) {
+  const segments = [];
+  let total = 0;
 
+  for (let i = 0; i < urutan.length - 1; i++) {
+    const dari = urutan[i];
+    const ke = urutan[i + 1];
+    const r = dijkstra(dari, ke);
+    if (r === null) return null;          // ada tujuan yang tidak terjangkau
+
+    segments.push({ from: dari, to: ke, path: r.path, distance: r.distance });
+    total += r.distance;
+  }
+
+  return { urutan: urutan, segments: segments, total: total };
+}
+
+// ===== 15. MODE SESUAI URUTAN =====
+function urutanSesuaiKlik() {
+  return [startId].concat(destIds);       // gabungkan: [awal, tujuan1, tujuan2, ...]
+}
+
+// ===== 16. MODE GREEDY (NEAREST NEIGHBOR) =====
+function urutanGreedy() {
+  const urutan = [startId];
+  const sisa = destIds.slice();           // salinan array, supaya destIds asli tidak berubah
+  let posisi = startId;
+
+  while (sisa.length > 0) {
+    // Cari tujuan dengan jarak Dijkstra terkecil dari posisi sekarang
+    let terdekat = null;
+    let jarakMin = Infinity;
+
+    for (const id of sisa) {
+      const r = dijkstra(posisi, id);
+      if (r !== null && r.distance < jarakMin) {
+        jarakMin = r.distance;
+        terdekat = id;
+      }
+    }
+
+    if (terdekat === null) break;         // sisa tujuan tidak terjangkau
+
+    urutan.push(terdekat);                    // kunjungi yang terdekat
+    sisa.splice(sisa.indexOf(terdekat), 1);   // hapus dari daftar sisa
+    posisi = terdekat;                        // pindah posisi
+  }
+
+  return urutan;
+}
+
+// ===== 17. GAMBAR RUTE DI PETA =====
+// putus = true -> garis putus-putus (dipakai saat mode Bandingkan)
+function gambarRute(hasil, warna, putus) {
+  hasil.segments.forEach((s, i) => {
+    const garis = drawPath(s.path, warna);
+    if (putus) {
+      garis.setStyle({ weight: 3, dashArray: '10 8' });
+    }
+    garis.bindTooltip(`Ruas ${i + 1}: ${s.distance.toFixed(2)} km`);
+    ruteLayers.push(garis);               // disimpan supaya bisa dihapus clearRute()
+  });
+}
+
+// ===== 18. TABEL HASIL DI PANEL =====
+function buatTabelHasil(judul, hasil) {
+  // Urutan kunjungan: "Kampus ITS → Galaxy Mall → ..."
+  const namaUrutan = hasil.urutan.map(id => nodeById[id].name).join(' → ');
+
+  let html = `<h3>${judul}</h3>`;
+  html += `<p><b>Urutan kunjungan:</b><br>${namaUrutan}</p>`;
+  html += '<table><tr><th>Ruas</th><th>Jarak</th></tr>';
+
+  hasil.segments.forEach((s, i) => {
+    // Node perantara yang dilewati (tanpa titik asal & tujuan ruas)
+    const perantara = s.path.slice(1, -1).map(id => nodeById[id].name);
+    const via = perantara.length > 0
+      ? `<br><span class="via">via ${perantara.join(', ')}</span>`
+      : '';
+
+    html += `<tr>
+      <td>${i + 1}. ${nodeById[s.from].name} → ${nodeById[s.to].name}${via}</td>
+      <td>${s.distance.toFixed(2)} km</td>
+    </tr>`;
+  });
+
+  html += `<tr class="total"><td>Total</td><td>${hasil.total.toFixed(2)} km</td></tr>`;
+  html += '</table>';
+  return html;
+}
+
+const PESAN_ERROR = '<p>Ada tujuan yang tidak bisa dijangkau dari graph.</p>';
+
+// ===== 19. TOMBOL MODE =====
+document.getElementById('btn-urut').addEventListener('click', () => {
+  clearRute();
+  const hasil = hitungRute(urutanSesuaiKlik());
+  if (hasil === null) {
+    document.getElementById('hasil').innerHTML = PESAN_ERROR;
+    return;
+  }
+  gambarRute(hasil, '#1976d2', false);    // biru
+  document.getElementById('hasil').innerHTML = buatTabelHasil('Mode: Sesuai Urutan', hasil);
+});
+
+document.getElementById('btn-greedy').addEventListener('click', () => {
+  clearRute();
+  const hasil = hitungRute(urutanGreedy());
+  if (hasil === null) {
+    document.getElementById('hasil').innerHTML = PESAN_ERROR;
+    return;
+  }
+  gambarRute(hasil, '#d32f2f', false);    // merah
+  document.getElementById('hasil').innerHTML = buatTabelHasil('Mode: Otomatis (Greedy)', hasil);
+});
+
+document.getElementById('btn-bandingkan').addEventListener('click', () => {
+  clearRute();
+  const a = hitungRute(urutanSesuaiKlik());
+  const b = hitungRute(urutanGreedy());
+  if (a === null || b === null) {
+    document.getElementById('hasil').innerHTML = PESAN_ERROR;
+    return;
+  }
+
+  gambarRute(a, '#1976d2', false);        // biru tebal = Sesuai Urutan
+  gambarRute(b, '#d32f2f', true);         // merah putus-putus = Greedy
+
+  // Kesimpulan perbandingan
+  const selisih = a.total - b.total;
+  let kesimpulan;
+  if (Math.abs(selisih) < 0.005) {
+    kesimpulan = 'Kedua mode menghasilkan total jarak yang <b>sama</b>.';
+  } else if (selisih > 0) {
+    kesimpulan = `<b>Greedy lebih pendek ${selisih.toFixed(2)} km.</b>`;
+  } else {
+    kesimpulan = `<b>Sesuai Urutan lebih pendek ${(-selisih).toFixed(2)} km.</b> ` +
+                 'Ini bukti bahwa greedy tidak selalu optimal.';
+  }
+
+  document.getElementById('hasil').innerHTML =
+    '<p><span style="color:#1976d2">━━</span> Sesuai Urutan &nbsp; ' +
+    '<span style="color:#d32f2f">╍╍</span> Greedy</p>' +
+    buatTabelHasil('Sesuai Urutan', a) +
+    buatTabelHasil('Otomatis (Greedy)', b) +
+    `<p class="kesimpulan">${kesimpulan}</p>`;
+});
 // Tampilan awal saat halaman dibuka
 updateTampilan();
