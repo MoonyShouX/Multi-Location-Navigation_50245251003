@@ -6,3 +6,50 @@ html, body {
 #map {
   height: 100%;
 }
+/* Panel melayang di kanan atas peta */
+#panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;              /* supaya di atas peta */
+  width: 280px;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;           /* bisa di-scroll kalau isinya panjang */
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-family: sans-serif;
+  font-size: 14px;
+}
+
+#panel h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tombol button {
+  flex: 1 1 45%;              /* 2 tombol per baris */
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: #1976d2;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tombol button:disabled {
+  background: #bbb;
+  cursor: not-allowed;
+}
+
+#btn-ulang {
+  background: #757575;
+}

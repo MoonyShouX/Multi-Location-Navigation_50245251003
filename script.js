@@ -64,25 +64,171 @@ for (const [u, v] of EDGES) {
 }
 
 // ===== 6. GAMBAR NODE (lingkaran + nama) =====
-// Digambar SETELAH edge supaya lingkarannya ada di atas garis
+// Marker disimpan di markerById supaya warnanya bisa diubah nanti
+const markerById = {};
 for (const n of NODES) {
-  L.circleMarker([n.lat, n.lng], {
-    radius: 8,
+  const m = L.circleMarker([n.lat, n.lng], {
+    radius: 9,
     color: '#333',
     weight: 2,
     fillColor: '#fff',
-    fillOpacity: 1
+    fillOpacity: 1,
+    bubblingMouseEvents: false   // klik node TIDAK ikut dianggap klik peta
   })
     .bindTooltip(n.name, { permanent: true, direction: 'top', offset: [0, -8] })
     .addTo(map);
+
+  m.on('click', () => onNodeClick(n.id)); // panggil fungsi saat node diklik
+  markerById[n.id] = m;
 }
 
-// ===== 7. ALAT BANTU: klik peta -> tampilkan koordinat =====
-map.on('click', function (e) {
-  const lat = e.latlng.lat.toFixed(4);
-  const lng = e.latlng.lng.toFixed(4);
-  L.popup()
-    .setLatLng(e.latlng)
-    .setContent(`${lat}, ${lng}`)
-    .openOn(map);
+// ===== 8. ALGORITMA DIJKSTRA =====
+// Mencari jalur terpendek dari node 'start' ke node 'end'.
+// Hasil: { path: ['its', 'galaxy', ...], distance: 5.32 }  atau null jika tak terjangkau
+function dijkstra(start, end) {
+  const dist = {};            // dist[x] = jarak terpendek sementara dari start ke x
+  const prev = {};            // prev[x] = node sebelum x pada jalur terpendek
+  const visited = new Set();  // node yang jaraknya sudah final
+
+  // Inisialisasi: semua jarak tak hingga, kecuali start = 0
+  for (const id in graph) {
+    dist[id] = Infinity;
+    prev[id] = null;
+  }
+  dist[start] = 0;
+
+  while (true) {
+    // Langkah 2: cari node belum dikunjungi dengan dist terkecil
+    let u = null;
+    for (const id in graph) {
+      if (!visited.has(id) && (u === null || dist[id] < dist[u])) {
+        u = id;
+      }
+    }
+
+    // Berhenti jika: semua sudah dikunjungi, sisa node tak terjangkau,
+    // atau node tujuan sudah terpilih (jaraknya pasti sudah final)
+    if (u === null || dist[u] === Infinity || u === end) break;
+
+    visited.add(u);
+
+    // Langkah 3: relaksasi semua tetangga u
+    for (const { to, weight } of graph[u]) {
+      if (visited.has(to)) continue;
+      const alt = dist[u] + weight;
+      if (alt < dist[to]) {
+        dist[to] = alt;
+        prev[to] = u;
+      }
+    }
+  }
+
+  if (dist[end] === Infinity) return null; // tidak ada jalur
+
+  // Langkah 5: telusuri mundur dari end ke start pakai prev
+  const path = [];
+  let cur = end;
+  while (cur !== null) {
+    path.push(cur);
+    cur = prev[cur];
+  }
+  path.reverse(); // hasilnya terbalik (end -> start), jadi dibalik
+
+  return { path: path, distance: dist[end] };
+}
+
+// ===== 9. GAMBAR JALUR DI PETA =====
+// path: array id node, misalnya ['its', 'galaxy', 'gubeng']
+function drawPath(path, color) {
+  const latlngs = path.map(id => [nodeById[id].lat, nodeById[id].lng]);
+  return L.polyline(latlngs, { color: color, weight: 6, opacity: 0.8 }).addTo(map);
+}
+
+// ===== 10. STATE (keadaan) APLIKASI =====
+let startId = null;   // id titik awal
+let destIds = [];     // array id titik tujuan, sesuai urutan klik
+let ruteLayers = [];  // garis rute yang sedang tampil di peta
+
+// Hapus semua garis rute dari peta
+function clearRute() {
+  for (const layer of ruteLayers) {
+    map.removeLayer(layer);
+  }
+  ruteLayers = [];
+  document.getElementById('hasil').innerHTML = '';
+}
+
+// ===== 11. SAAT NODE DIKLIK =====
+function onNodeClick(id) {
+  if (startId === null) {
+    startId = id;                                   // klik pertama = titik awal
+  } else if (id === startId) {
+    return;                                         // klik titik awal lagi: abaikan
+  } else if (destIds.includes(id)) {
+    destIds = destIds.filter(d => d !== id);        // sudah dipilih -> batalkan
+  } else {
+    destIds.push(id);                               // tambahkan sebagai tujuan
+  }
+  clearRute();       // pilihan berubah, rute lama tidak berlaku lagi
+  updateTampilan();
+}
+
+// ===== 12. PERBARUI TAMPILAN (warna marker + panel) =====
+function updateTampilan() {
+  // a. Warna dan label marker
+  for (const n of NODES) {
+    let warna = '#fff';
+    let label = n.name;
+
+    if (n.id === startId) {
+      warna = '#2e7d32';                      // hijau = titik awal
+      label = 'AWAL: ' + n.name;
+    }
+    const idx = destIds.indexOf(n.id);
+    if (idx !== -1) {
+      warna = '#f57c00';                      // oranye = tujuan
+      label = (idx + 1) + '. ' + n.name;      // nomor urut klik
+    }
+
+    markerById[n.id].setStyle({ fillColor: warna });
+    markerById[n.id].setTooltipContent(label);
+  }
+
+  // b. Teks petunjuk
+  const info = document.getElementById('info');
+  if (startId === null) {
+    info.innerHTML = 'Klik satu titik sebagai <b>titik awal</b>.';
+  } else if (destIds.length === 0) {
+    info.innerHTML = `<b>Awal:</b> ${nodeById[startId].name}<br>Sekarang klik titik-titik <b>tujuan</b>.`;
+  } else {
+    info.innerHTML = `<b>Awal:</b> ${nodeById[startId].name}<br><b>Tujuan</b> (urutan klik):`;
+  }
+
+  // c. Daftar tujuan
+  const list = document.getElementById('daftar-tujuan');
+  list.innerHTML = '';
+  for (const id of destIds) {
+    const li = document.createElement('li');
+    li.textContent = nodeById[id].name;
+    list.appendChild(li);
+  }
+
+  // d. Tombol mode aktif hanya jika sudah ada awal + minimal 1 tujuan
+  const siap = startId !== null && destIds.length > 0;
+  document.getElementById('btn-urut').disabled = !siap;
+  document.getElementById('btn-greedy').disabled = !siap;
+  document.getElementById('btn-bandingkan').disabled = !siap;
+}
+
+// ===== 13. TOMBOL =====
+document.getElementById('btn-ulang').addEventListener('click', () => {
+  startId = null;
+  destIds = [];
+  clearRute();
+  updateTampilan();
 });
+
+// (Tombol Sesuai Urutan, Greedy, dan Bandingkan diisi di tahap berikutnya)
+
+// Tampilan awal saat halaman dibuka
+updateTampilan();

@@ -13,6 +13,21 @@
 <body>
   <!-- Wadah tempat peta akan digambar -->
   <div id="map"></div>
+    <!-- Panel kontrol di atas peta -->
+  <div id="panel">
+    <h2>Navigasi Multi Tujuan</h2>
+    <p id="info"></p>
+    <ol id="daftar-tujuan"></ol>
+
+    <div class="tombol">
+      <button id="btn-urut">Sesuai Urutan</button>
+      <button id="btn-greedy">Otomatis (Greedy)</button>
+      <button id="btn-bandingkan">Bandingkan</button>
+      <button id="btn-ulang">Ulang</button>
+    </div>
+
+    <div id="hasil"></div>
+  </div>
 
   <!-- Library Leaflet, harus dimuat SEBELUM script kita -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
