@@ -10,20 +10,21 @@
 
 Aplikasi web navigasi multi tujuan, mirip fitur multi tujuan pada Grab atau Gojek. Pengguna memilih **satu titik awal** dan **beberapa titik tujuan** di peta, lalu aplikasi menampilkan rute yang harus ditempuh dengan dua cara: **Sesuai Urutan** dan **Otomatis (Greedy)**. Jalur antara dua titik dicari dengan **algoritma Dijkstra**.
 
-🔗 **Demo langsung:** <!-- GANTI dengan link GitHub Pages-mu --> https://USERNAME.github.io/NAMA-REPO/
+🔗 **Demo langsung:** (https://github.com/MoonyShouX/Multi-Location-Navigation_50245251003)
 
 ---
 
 ## 🎬 Video Simulasi
 
-<!--
-CARA MENAMBAHKAN VIDEO:
-1. Buka README.md ini di github.com, lalu klik ikon pensil (Edit).
-2. Drag & drop file video (.mp4, maks. 10 MB) ke sini.
-3. GitHub akan otomatis membuat link video. Hapus komentar ini, lalu klik "Commit changes".
--->
 
-*(Video simulasi akan ditambahkan di sini.)*
+
+
+https://github.com/user-attachments/assets/cb4d9f2c-198c-4fad-bdf2-b4f4b039bae8
+
+
+
+
+
 
 ---
 
@@ -64,7 +65,7 @@ CARA MENAMBAHKAN VIDEO:
 **Lokal:**
 1. Clone repository ini:
    ```bash
-   git clone https://github.com/USERNAME/NAMA-REPO.git
+   git clone https://github.com/MoonyShouX/Multi-Location-Navigation_50245251003
    ```
 2. Buka folder di VS Code, lalu klik kanan `index.html` → **Open with Live Server**.
 
