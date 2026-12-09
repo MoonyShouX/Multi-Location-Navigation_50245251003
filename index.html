@@ -5,34 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Navigasi Multi Tujuan</title>
 
+  <!-- Font: Cinzel (judul) + Plus Jakarta Sans (teks biasa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
   <!-- CSS bawaan Leaflet (supaya peta tampil rapi) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <!-- CSS buatan kita -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- Wadah tempat peta akan digambar -->
   <div id="map"></div>
-    <!-- Panel kontrol di atas peta -->
+
+  <!-- Panel kontrol di atas peta -->
   <div id="panel">
-    <h2>Navigasi Multi Tujuan</h2>
-    <p id="info"></p>
-    <ol id="daftar-tujuan"></ol>
+    <header class="panel-header">
+      <div class="logo">🌙</div>
+      <div>
+        <h1>Navigasi Multi Tujuan</h1>
+        <p class="subjudul">Dijkstra · Greedy · Struktur Data</p>
+      </div>
+    </header>
+
+    <section class="kartu">
+      <p id="info"></p>
+      <ol id="daftar-tujuan"></ol>
+    </section>
 
     <div class="tombol">
-      <button id="btn-urut">Sesuai Urutan</button>
-      <button id="btn-greedy">Otomatis (Greedy)</button>
-      <button id="btn-bandingkan">Bandingkan</button>
-      <button id="btn-ulang">Ulang</button>
+      <button id="btn-urut" class="btn btn-urut">Sesuai Urutan</button>
+      <button id="btn-greedy" class="btn btn-greedy">Otomatis (Greedy)</button>
+      <button id="btn-bandingkan" class="btn btn-bandingkan">Bandingkan</button>
+      <button id="btn-ulang" class="btn btn-ulang">Ulang</button>
+    </div>
+
+    <div class="legenda">
+      <span><i class="titik awal"></i>Awal</span>
+      <span><i class="titik tujuan"></i>Tujuan</span>
+      <span><i class="garis urut"></i>Sesuai Urutan</span>
+      <span><i class="garis greedy"></i>Greedy</span>
     </div>
 
     <div id="hasil"></div>
   </div>
 
   <!-- Library Leaflet, harus dimuat SEBELUM script kita -->
+  <!-- Urutan file JS penting: file yang dibutuhkan dimuat lebih dulu -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data.js"></script>
-  <script src="script.js"></script>
-  <script src="script.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/dijkstra.js"></script>
+  <script src="js/rute.js"></script>
+  <script src="js/peta.js"></script>
+  <script src="js/ui.js"></script>
 </body>
 </html>

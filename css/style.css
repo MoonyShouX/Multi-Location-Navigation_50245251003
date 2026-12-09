@@ -1,0 +1,344 @@
+/* ===== TEMA MALAM & BULAN ===== */
+:root {
+  /* warna rute & titik (sama dengan script.js) */
+  --biru: #1976d2;        /* tombol Sesuai Urutan */
+  --biru-rute: #4dabf7;   /* garis rute Sesuai Urutan (lebih terang supaya jelas di peta gelap) */
+  --merah: #d32f2f;
+  --hijau: #2e7d32;
+  --oranye: #f57c00;
+
+  /* warna tema */
+  --malam: #05060a;
+  --panel: rgba(10, 12, 20, 0.92);
+  --perak: #e5e7eb;
+  --perak-redup: #9ca3af;
+  --garis: rgba(229, 231, 235, 0.12);
+  --kartu: rgba(255, 255, 255, 0.04);
+  --cahaya: rgba(226, 232, 240, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--malam);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--perak);
+}
+
+#map {
+  height: 100%;
+  background: var(--malam);
+}
+
+/* ===== PANEL ===== */
+#panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  width: 340px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(229, 231, 235, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 0 40px rgba(226, 232, 240, 0.08), 0 20px 40px rgba(0, 0, 0, 0.6);
+  padding-bottom: 16px;
+}
+
+/* Scrollbar tipis */
+#panel::-webkit-scrollbar { width: 6px; }
+#panel::-webkit-scrollbar-thumb { background: var(--garis); border-radius: 3px; }
+
+.panel-header {
+  position: sticky;            /* header tetap di atas saat panel di-scroll */
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  /* cahaya bulan samar di pojok kanan atas */
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.16), transparent 45%),
+    linear-gradient(160deg, #111827, #020617);
+  border-bottom: 1px solid var(--garis);
+  border-radius: 16px 16px 0 0;
+}
+
+.logo {
+  font-size: 30px;
+  filter: drop-shadow(0 0 10px var(--cahaya));
+}
+
+.panel-header h1 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 12px var(--cahaya);
+}
+
+.subjudul {
+  margin: 4px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--perak-redup);
+}
+
+/* Kartu petunjuk + daftar tujuan */
+.kartu {
+  margin: 14px 16px 0;
+  padding: 12px 14px;
+  background: var(--kartu);
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+#info {
+  margin: 0;
+  line-height: 1.5;
+}
+
+#info b {
+  color: #fff;
+}
+
+#daftar-tujuan {
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+#daftar-tujuan:empty {
+  display: none;               /* sembunyikan jika belum ada tujuan */
+}
+
+#daftar-tujuan li {
+  padding: 2px 0;
+}
+
+#daftar-tujuan li::marker {
+  color: var(--oranye);
+  font-weight: 700;
+}
+
+/* ===== TOMBOL ===== */
+.tombol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* 2 kolom */
+  gap: 8px;
+  margin: 14px 16px 0;
+}
+
+.btn {
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s, filter 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+  box-shadow: 0 0 16px var(--cahaya);      /* efek bercahaya */
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);                  /* efek "ditekan" */
+}
+
+.btn-urut       { background: var(--biru);  color: #fff; }
+.btn-greedy     { background: var(--merah); color: #fff; }
+.btn-bandingkan { background: transparent; color: #fff; border-color: var(--perak); }
+.btn-ulang      { background: transparent; color: var(--perak-redup); border-color: var(--garis); }
+
+.btn:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  color: #4b5563;
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+/* ===== LEGENDA ===== */
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 16px 0;
+  font-size: 12px;
+  color: var(--perak-redup);
+}
+
+.legenda span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.titik {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--perak);
+}
+
+.titik.awal   { background: var(--hijau); }
+.titik.tujuan { background: var(--oranye); }
+
+.garis {
+  display: inline-block;
+  width: 22px;
+}
+
+.garis.urut   { border-top: 4px solid var(--biru-rute); }
+.garis.greedy { border-top: 3px dashed var(--merah); }
+
+/* ===== HASIL ===== */
+#hasil {
+  margin: 0 16px;
+  font-size: 13px;
+}
+
+#hasil:empty {
+  display: none;
+}
+
+#hasil h3 {
+  margin: 16px 0 6px;
+  padding-bottom: 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  border-bottom: 1px solid var(--garis);
+}
+
+#hasil p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+#hasil b {
+  color: #fff;
+}
+
+#hasil table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#hasil th {
+  padding: 6px 4px;
+  font-size: 11px;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--perak-redup);
+  border-bottom: 1px solid var(--garis);
+}
+
+#hasil td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--garis);
+  vertical-align: top;
+}
+
+#hasil th:last-child,
+#hasil td:last-child {
+  text-align: right;
+  white-space: nowrap;        /* "12.34 km" tidak terpotong ke baris baru */
+}
+
+#hasil .total td {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  border-top: 1px solid var(--perak);
+  border-bottom: none;
+}
+
+#hasil .via {
+  color: var(--perak-redup);
+  font-size: 11px;
+}
+
+#hasil .kesimpulan {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3px solid var(--perak);
+  border-radius: 8px;
+}
+
+/* ===== ELEMEN BAWAAN LEAFLET (disesuaikan dengan tema gelap) ===== */
+/* Peta OSM aslinya terang. Filter ini membaliknya jadi gelap:
+   invert = balik warna, hue-rotate = kembalikan warna air/taman ke aslinya.
+   Hanya gambar peta yang kena filter, garis rute & node tidak. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
+/* Label nama lokasi */
+.leaflet-tooltip {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  color: var(--perak);
+  background: #0b0d14;
+  border: 1px solid rgba(229, 231, 235, 0.25);
+  border-radius: 999px;          /* bentuk kapsul */
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.leaflet-tooltip-top:before {
+  border-top-color: #0b0d14;     /* segitiga kecil di bawah label */
+}
+
+/* Tombol zoom + / - */
+.leaflet-bar a {
+  background: #0b0d14;
+  color: var(--perak);
+  border-bottom-color: var(--garis);
+}
+
+.leaflet-bar a:hover {
+  background: #1f2937;
+  color: #fff;
+}
+
+/* Teks atribusi di pojok kanan bawah */
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(10, 12, 20, 0.7);
+  color: var(--perak-redup);
+}
+
+.leaflet-control-attribution a {
+  color: var(--perak);
+}
+
+/* ===== TAMPILAN HP (layar sempit) ===== */
+@media (max-width: 640px) {
+  #panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 50%;
+    border-radius: 16px 16px 0 0;
+  }
+}

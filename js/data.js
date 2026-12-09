@@ -1,4 +1,9 @@
-// ===== DATA GRAPH =====
+// =====================================================================
+// data.js
+// Tugas: menyimpan DATA GRAPH (lokasi dan jalan penghubungnya).
+// File ini hanya berisi data, tidak ada logika.
+// =====================================================================
+
 // NODES: daftar lokasi. Setiap node punya id unik, nama, dan koordinat.
 const NODES = [
   { id: 'its',      name: 'Kampus ITS',         lat: -7.2820, lng: 112.7950 },
